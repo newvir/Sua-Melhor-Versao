@@ -126,6 +126,8 @@ const FOODS=[
 ['porco_cru','Porco magro (lombo/filé) cru',176,22.6,0,8.8,'bife',120],
 ['frango','Peito de frango grelhado',159,32,0,2.5,'filé',120],
 ['ovo','Ovo inteiro cozido',146,13.3,0.6,9.5,'unid.',50],
+['clara','Clara de ovo cozida',59,13.4,0,0.1,'clara',33],
+['gema','Gema de ovo cozida',353,15.9,1.6,30.8,'gema',17],
 ['feijao','Feijão carioca cozido',76,4.8,13.6,0.5,'concha',100],
 ['patinho','Carne moída (patinho) cozida',219,35.9,0,7.3,'colher de sopa',25],
 ['batatadoce','Batata-doce cozida',77,0.6,18.4,0.1,'unid. média',130],
@@ -159,7 +161,7 @@ const FOODS=[
 ['lanche','Hambúrguer (sanduíche)',250,13,30,9,'unid.',200]
 ].map(([id,n,k,p,c,f,u,ug])=>({id,n,k,p,c,f,u,ug,fb:FB[id]||0}));
 
-const PINNED=['batata','arroz','macarrao','pao','ovo','frango','feijao','arroz_pb','arroz_pb_cru','porco','porco_cru'];
+const PINNED=['batata','arroz','macarrao','pao','ovo','clara','frango','feijao','arroz_pb','arroz_pb_cru','porco','porco_cru'];
 
 const PAINLOC=[['ombro','Ombro'],['cotovelo','Cotovelo'],['punho','Punho'],['lombar','Lombar'],['quadril','Quadril'],['joelho','Joelho'],['tornozelo','Tornozelo'],['outro','Outro lugar']],PAINK=PAINLOC.map(x=>x[0]);
 const PAINSUB={ombro:'Troque supino reto e desenvolvimento por versões com halteres e pegada neutra, máquina ou amplitude menor; evite levar o braço muito para trás.',cotovelo:'Use pegada neutra (martelo), halteres ou cabo e reduza a carga em rosca e em tríceps testa ou francês.',punho:'Prefira pegada neutra, halteres ou máquinas e evite apoiar o peso do corpo no punho dobrado.',lombar:'Troque terra, stiff, remada curvada e agachamento livre por máquinas com apoio (remada apoiada, leg press, mesa flexora) e mantenha a lombar neutra.',quadril:'Reduza a amplitude do agachamento e do afundo; teste leg press com os pés mais altos e ponte de glúteo.',joelho:'Reduza a amplitude: troque agachamento profundo e afundo por leg press com amplitude parcial ou cadeira extensora leve.',tornozelo:'Prefira exercícios sentados ou em máquina e evite saltos e panturrilha em pé com carga.',outro:'Troque por um exercício parecido que não doa.'};
@@ -739,8 +741,9 @@ const chip=(f,p)=>`<button class="chip ${p?'pin':''} ${ui.sel===f.id?'on':''}" d
 function pickerHTML(){const f=ui.sel&&food(ui.sel);
  return `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><input id="fq" aria-label="Buscar alimento" placeholder="Buscar alimento…" value="${esc(ui.q)}" autocomplete="off"><div id="chips" style="margin-top:10px">${chipsHTML()}</div>
  ${f?`<div class="card" style="margin-top:10px;background:var(--bg)"><b>${esc(f.n)}</b>${f.u?` <span class="pill b">1 ${esc(f.u)} ≈ ${fmt(f.ug)} g</span>`:''}${f.src?' <span class="pill">TACO</span>':''} ${noNums()?'':`<span class="xs mut">${fmt(f.k)} kcal · P ${fmt(f.p,1)} · C ${fmt(f.c,1)} · G ${fmt(f.f,1)} por 100 g</span>`}
- <div class="row" style="margin:10px 0">${f.u?[1,2,3].map(n=>`<button class="chip" data-a="amt" data-id="${f.ug*n}">${n} ${esc(f.u)}</button>`).join(''):''}${[50,100,150,200].map(g=>`<button class="chip" data-a="amt" data-id="${g}">${g} g</button>`).join('')}</div>
- <div class="row">${f.u?`<input id="un" type="number" inputmode="decimal" step="0.5" value="1" style="max-width:90px" aria-label="Quantidade em ${esc(f.u)}"><span class="sm">${esc(f.u)} =</span>`:''}<input id="gr" type="number" inputmode="decimal" value="${f.ug||100}" style="max-width:110px" aria-label="Quantidade em gramas"><span class="sm">g</span><span id="prev" class="sm"></span><button class="btn" data-a="additem">Adicionar</button></div></div>`:''}
+ ${['ovo','clara','gema'].includes(f.id)?`<div class="row" style="margin:10px 0 0"><span class="xs mut">Parte do ovo:</span>${[['ovo','Inteiro'],['clara','Só a clara'],['gema','Só a gema']].map(([id,l])=>`<button class="chip ${f.id===id?'on':''}" data-a="pick" data-id="${id}">${l}</button>`).join('')}</div>${noNums()?'':'<p class="xs mut" style="margin:4px 0 0">1 ovo inteiro ≈ 73 kcal e 6,7 g de proteína · 1 clara ≈ 19 kcal e 4,4 g · 1 gema ≈ 60 kcal e 2,7 g. Cerca de 3/4 das calorias do ovo estão na gema, e 2/3 da proteína na clara.</p>'}`:''}
+ <div class="row" style="margin:10px 0">${f.u?[1,2,3].map(n=>`<button class="chip" data-a="amt" data-id="${f.ug*n}">${n} ${esc(uPl(f.u,n))}</button>`).join(''):''}${[50,100,150,200].map(g=>`<button class="chip" data-a="amt" data-id="${g}">${g} g</button>`).join('')}</div>
+ <div class="row">${f.u?`<input id="un" type="number" inputmode="decimal" step="0.5" value="1" style="max-width:90px" aria-label="Quantidade em ${esc(f.u)}"><span class="sm">${esc(f.u)}${/^(clara|gema)$/.test(f.u)?'(s)':''} =</span>`:''}<input id="gr" type="number" inputmode="decimal" value="${f.ug||100}" style="max-width:110px" aria-label="Quantidade em gramas"><span class="sm">g</span><span id="prev" class="sm"></span><button class="btn" data-a="additem">Adicionar</button></div></div>`:''}
  <button class="btn g s" style="margin-top:10px" data-a="newfood">+ Cadastrar alimento</button></div>`}
 function vMeals(){const d=day(cur),it=intake(cur),t=targets();
  return `${dateNav()}<div class="grid"><div class="card hero"><div class="mut sm">${fdate(cur)}</div>${noNums()?`<div><span class="big">${d.meals.filter(m=>m.items.length).length}</span> <span class="mut">refeições registradas</span></div>`:noTargets()?`<div><span class="big">${fmt(it.k)}</span> <span class="mut">kcal registradas · P ${fmt(it.p)} g</span></div><p class="xs mut">Sem meta de calorias nesta fase.</p>`:`<div class="row sp"><div><span class="big">${fmt(it.k)}</span> <span class="mut">/ ${fmt(t.kcal)} kcal</span></div></div>${macroBars(it,t)}`}</div>
@@ -755,14 +758,18 @@ function mealCard(m){const tot=m.items.reduce((s,i)=>({k:s.k+i.k,p:s.p+i.p,c:s.c
  <ul class="list">${m.items.map(i=>`<li><button class="linkbtn" data-a="edititem" data-id="${esc(m.id)}|${esc(i.id)}" aria-label="Editar quantidade de ${esc(i.n)}">${esc(i.n)} <span class="mut xs">${unitTxt(i)}${fmt(i.g)} g${noNums()?'':` · ${fmt(i.k)} kcal`}</span></button><button class="x" data-a="delitem" data-id="${esc(m.id)}|${esc(i.id)}" aria-label="Remover">×</button></li>`).join('')||'<li class="mut sm">Vazia</li>'}</ul>
  ${open?pickerHTML():''}
  <div class="row" style="margin-top:10px">${m.closed?`<button class="btn g s" data-a="reopen" data-id="${esc(m.id)}">Comi mais algo</button>`:`${open?'':`<button class="btn g s" data-a="openpick" data-id="${esc(m.id)}">+ Alimento</button>`}<button class="btn s" data-a="closemeal" data-id="${esc(m.id)}">Fechar refeição</button>`}${m.items.length?`<button class="btn g s" data-a="favsave" data-id="${esc(m.id)}">Salvar como favorita</button>`:''}<button class="btn g s" data-a="delmeal" data-id="${esc(m.id)}">Excluir</button></div></div>`}
-function unitTxt(i){const f=food(i.fid);if(!f?.ug)return'';const n=i.g/f.ug;return Math.abs(n*2-Math.round(n*2))<.01?`${fmt(n,n%1?1:0)} ${f.u} · `:''}
+const uPl=(u,n)=>n>1&&/^(clara|gema)$/.test(u)?u+'s':u;
+function unitTxt(i){const f=food(i.fid);if(!f?.ug)return'';const n=i.g/f.ug;return Math.abs(n*2-Math.round(n*2))<.01?`${fmt(n,n%1?1:0)} ${uPl(f.u,n)} · `:''}
 function syncUn(){const f=food(ui.sel),u=$('#un'),g=num($('#gr')?.value);if(u&&f?.ug&&g)u.value=+(g/f.ug).toFixed(2)}
 function mealsPerDay(){const ks=Object.keys(S.days).sort().slice(-15).filter(k=>k<today());const c=ks.map(k=>S.days[k].meals.filter(m=>m.items.length).length).filter(n=>n>0);return c.length>=3?Math.max(3,Math.min(6,Math.round(avg(c)))):4}
 const mealKcal=m=>m.items.reduce((a,i)=>a+i.k,0);
-function fillTips(rem){const out=[];let k=Math.max(0,rem.k);
- const pg=Math.min(rem.p,k*.9/4);if(pg>=12){const fr=Math.round(pg/.32/10)*10,ov=Math.round(pg/6.65),wh=Math.round(pg/24);const op=[`${fr} g de frango grelhado`];if(ov>=1&&ov<=6)op.push(`${ov} ovo${ov>1?'s':''}`);if(wh>=1&&wh<=2)op.push(`${wh} scoop${wh>1?'s':''} de whey`);out.push(`<b>Proteína (~${fmt(pg)} g):</b> ${op.join(', ou ')}.`);k-=pg*4}
+function eggCombo(pg,fb){const E={p:6.65,f:4.75,k:73},C={p:4.42,f:.03,k:19.5},cl=w=>Math.max(0,Math.ceil((pg-w*E.p)/C.p-.15));fb=Math.max(0,fb||0);let w=Math.max(0,Math.min(3,Math.floor(fb*.5/E.f),Math.floor(pg/E.p))),c=cl(w);
+ while(w+c>10&&w<4&&(w+1)*E.f<=fb){w++;c=cl(w)}if(w+c>10||w+c<1)return null;
+ return{w,c,P:w*E.p+c*C.p,K:w*E.k+c*C.k,F:w*E.f+c*C.f,txt:w&&c?`${w} ${w>1?'ovos inteiros':'ovo inteiro'} + ${c} ${c>1?'claras':'clara'}`:w?`${w} ${w>1?'ovos inteiros':'ovo inteiro'}`:`${c} claras`}}
+function fillTips(rem){const out=[];let k=Math.max(0,rem.k),eg=null;
+ const pg=Math.min(rem.p,k*.9/4);if(pg>=12){const fr=Math.round(pg/.32/10)*10,wh=Math.round(pg/24);const op=[`${fr} g de frango grelhado`];if(wh>=1&&wh<=2)op.push(`${wh} scoop${wh>1?'s':''} de whey`);out.push(`<b>Proteína (~${fmt(pg)} g):</b> ${op.join(', ou ')}.`);eg=eggCombo(pg,rem.f);if(eg)out.push(`<b>Só com ovos:</b> ${eg.txt} (~${fmt(eg.P)} g de proteína, ~${fmt(eg.K)} kcal${eg.w?`, ~${fmt(eg.F)} g de gordura da gema`:''}).${eg.w?' Cada ovo inteiro trocado por uma clara economiza ~54 kcal e só ~2 g de proteína.':''}`);k-=pg*4}
  const cg=Math.min(rem.c,k*.95/4);if(cg>=20){const ar=Math.round(cg/.281/10)*10,bt=Math.round(cg/.119/10)*10;const op=[`${ar} g de arroz cozido`];if(bt<=500)op.push(`${bt} g de batata cozida`);if(cg<=40)op.push(`${Math.max(1,Math.round(cg/18))} banana${Math.round(cg/18)>1?'s':''}`);out.push(`<b>Carboidrato (~${fmt(cg)} g):</b> ${op.join(', ou ')}.`);k-=cg*4}
- const fg=Math.min(rem.f,k/9);if(fg>=8)out.push(`<b>Gordura (~${fmt(fg)} g):</b> ${fmt(Math.max(.5,Math.round(fg/13*2)/2),1)} colher(es) de sopa de azeite, ou ${Math.round(fg/.5/5)*5} g de pasta de amendoim.`);
+ const fg=Math.min(rem.f,k/9);if(fg>=8)out.push(`<b>Gordura (~${fmt(fg)} g):</b> ${fmt(Math.max(.5,Math.round(fg/13*2)/2),1)} colher(es) de sopa de azeite, ou ${Math.round(fg/.5/5)*5} g de pasta de amendoim.${eg?.w?` Se escolher os ovos com gema, eles já trazem ~${fmt(eg.F)} g: use só o resto.`:''}`);
  if(rem.c<-15)out.push(`Carboidrato já passou ${fmt(-rem.c)} g: no resto do dia prefira proteína magra e verduras.`);
  if(rem.f<-8)out.push(`Gordura já passou ${fmt(-rem.f)} g: evite frituras, queijos e óleo no resto do dia.`);
  return out}
@@ -959,7 +966,7 @@ const A={
  qweight:()=>{const w=num($('#qw').value);if(!w||w<30||w>350)return toast('Digite o peso em kg');const o=wOutlier(w,today());snap();day(today(),1).weight=w;if(!save())return render();toast(o?`Peso salvo, mas está ${fmt(Math.abs(o),1)} kg ${o>0?'acima':'abaixo'} da sua média recente. Digitou certo?`:'Peso salvo · +10 XP',!!o);render()},
  newmeal:(b,id)=>{const n=id||$('#mname').value.trim()||'Refeição';const m={id:uid(),n,closed:false,items:[]};day(cur,1).meals.push(m);ui.picker=m.id;ui.sel=null;ui.q='';save();render();setTimeout(()=>{$('#meal-'+m.id)?.scrollIntoView({behavior:'smooth',block:'start'});$('#fq')?.focus({preventScroll:true})},60)},
  openpick:(b,id)=>{ui.picker=id;ui.sel=null;ui.q='';render()},
- pick:(b,id)=>{ui.sel=id;render();$('#gr')?.focus();updPrev()},
+ pick:(b,id)=>{const EGG=['ovo','clara','gema'],keep=EGG.includes(ui.sel)&&EGG.includes(id)?num($('#un')?.value):null;ui.sel=id;render();if(keep>0){const f=food(id);$('#un').value=keep;$('#gr').value=Math.round(keep*f.ug)}$('#gr')?.focus();updPrev()},
  amt:(b,id)=>{$('#gr').value=id;syncUn();updPrev()},
  additem:()=>{const f=food(ui.sel),g=num($('#gr').value);if(!f||g==null||g<=0||g>5000)return toast('Digite uma quantidade entre 1 e 5000 g.');const m=day(cur,1).meals.find(m=>m.id===ui.picker);if(!m)return;const r=g/100;m.items.push({id:uid(),fid:f.id,n:f.n,g,k:f.k*r,p:f.p*r,c:f.c*r,f:f.f*r,fb:(f.fb||0)*r});S.usage[f.id]=(S.usage[f.id]||0)+1;ui.sel=null;ui.q='';save();render();toast(`${f.n} adicionado`)},
  delitem:(b,id)=>{const[mi,ii]=id.split('|');const m=day(cur,1).meals.find(m=>m.id===mi);if(m){snap();const it=m.items.find(i=>i.id===ii);m.items=m.items.filter(i=>i.id!==ii);save();render();toast(`${it?.n||'Item'} removido`,1)}},
